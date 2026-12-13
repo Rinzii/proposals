@@ -2,7 +2,7 @@
 title: "Require the comma before C varargs"
 document: D4494R0
 status: progress
-date: 2026-11-23
+date: 2026-12-13
 audience:
   - EWG
   - CWG
@@ -46,7 +46,7 @@ references:
 
 # Abstract {.unnumbered .unlisted}
 
-In C++26, `void f(int...);` is a deprecated spelling of `void f(int, ...);` ([[depr.ellipsis.comma]](https://timsong-cpp.github.io/cppwp/n5050/depr.ellipsis.comma)). We propose requiring the comma in C++29 whenever C varargs follow a parameter list. A `...` that follows a parameter without a comma could then only be part of that parameter's declarator so the declaration without the comma would be ill-formed.
+In C++26, `void f(int...);` is a deprecated spelling of `void f(int, ...);` ([[depr.ellipsis.comma]](https://wg21.link/N5050#page=2452)). We propose requiring the comma in C++29 whenever C varargs follow a parameter list. This would make `void f(int...);` ill-formed. Some declarations would remain well-formed with a different function type.
 
 ```{=latex}
 \clearpage
@@ -54,9 +54,9 @@ In C++26, `void f(int...);` is a deprecated spelling of `void f(int, ...);` ([[d
 
 # EWG direction {#direction}
 
-In Búzios, EWG encouraged us to address the comma in a separate paper. Removing the deprecated spelling would let EWG consider using `int...` for an unnamed pack of `int` parameters, as proposed in [@P1219R3].
+In Búzios, EWG supported making the missing comma ill-formed in C++29. Removing the deprecated spelling would let EWG consider using `int...` for an unnamed pack of `int` parameters, as proposed in [@P1219R3]. We propose requiring the comma independently of that decision.
 
-Requiring the comma would also make C++ and C23 agree on which spellings they accept for C varargs ([@N3096], 6.7.6). C has never allowed the comma to be omitted between a parameter list and the C varargs ellipsis ([@P3176R1], section 2.1).
+This would also bring C++ in line with C23 ([@N3096], 6.7.6). C has never allowed the comma to be omitted between a parameter list and the C varargs ellipsis ([@P3176R1], section 2.1).
 
 ::: {.recorded-poll label="Recorded EWG poll" source="https://github.com/cplusplus/papers/issues/297#issuecomment-7049311768" result="Consensus."}
 
@@ -74,9 +74,9 @@ Forward D4494R0 to CWG for inclusion in C++29.
 
 # Migration {#migration}
 
-Some valid C++26 programs would become ill-formed because they use the deprecated spelling. For example, suppose an otherwise valid program declares `void f(int...);` at namespace scope. Under the proposed wording, a conforming implementation would have to issue at least one diagnostic message ([[intro.compliance.general]/2](https://timsong-cpp.github.io/cppwp/n5050/intro.compliance.general#2)).
+Some valid C++26 programs would become ill-formed because they use the deprecated spelling. For example, suppose an otherwise valid program declares `void f(int...);` at namespace scope. Under the proposed wording, a conforming implementation would have to issue at least one diagnostic message ([[intro.compliance.general]/2](https://wg21.link/N5054#page=21)).
 
-We can migrate such a declaration before switching to C++29 because the spelling with the comma is valid in every language mode ([@P1219R3], section 6). As Table 1 shows, the comma goes between the parameter list and the C varargs ellipsis. Inserting it there preserves the C++ function type ([[dcl.fct]/3](https://wg21.link/N5054#page=250)).
+As Table 1 shows, the comma goes between the parameter list and the C varargs ellipsis. We can insert it before switching to C++29 because the two spellings give the same function type in C++26 ([[dcl.fct]/2](https://wg21.link/N5050#page=246)).
 
 :::: {#migration-spellings}
 
@@ -92,7 +92,9 @@ We can migrate such a declaration before switching to C++29 because the spelling
 
 In the last row, the comma separates the pack expansion `Ts...` from the `...` for C varargs. The declaration `template<class... Ts> void g(Ts...);`{.nobreak} has only the pack expansion and `void f(...);` has only C varargs. Neither needs a separator so both remain valid as written.
 
-There is also a case where a declaration would stay well-formed but change meaning. It requires an unnamed last parameter whose type names a pack other than a template parameter pack, such as `decltype(v)` for a structured binding pack `v`. The [drafting note](#wording-pack-expansion) in the wording shows an example. Inserting the comma also preserves the C++26 meaning in that case.
+A declaration can also change meaning without a diagnostic. In the [example below](#wording-pack-expansion), `v` is a structured binding pack. C++26 treats the ellipsis in `decltype(v)...` as C varargs ([[dcl.fct]/25](https://wg21.link/N5050#page=250)). Under this proposal it would expand `v`. Inserting the comma preserves the C++26 meaning.
+
+We could make this case ill-formed too. That would allow `decltype(v)... args` to expand `v` but reject the same expansion if we omit `args`. We propose allowing both.
 
 ```{=latex}
 \clearpage
@@ -106,9 +108,9 @@ Wording is relative to [@CPP-DRAFT].
 
 ::: {#wording-pack-expansion .draftnote}
 
-Today a `...` that follows a parameter without a comma is either C varargs or part of that parameter's declarator. [[dcl.fct]/26](https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#26) is the rule that chooses between them. For example, it makes the `...` in `Ts...` part of the declarator when `Ts` is a template parameter pack.
+When a trailing ellipsis without a preceding comma can be parsed either as C varargs or as part of an unnamed parameter's declarator, [[dcl.fct]/26](https://wg21.link/N5054#page=254) decides which. For example, it makes the ellipsis in `Ts...` part of the declarator when `Ts` is a template parameter pack.
 
-We remove the [parameter-declaration-list]{.grammar-term} `...` alternative because it is the one that gives the C varargs meaning. Only the declarator meaning is left after that so the rule has nothing to choose between anymore. Therefore, we also remove the rule and its footnote.
+Removing the [parameter-declaration-list]{.grammar-term} `...` alternative leaves only the declarator parse. We therefore remove the disambiguation rule and its footnote.
 
 The deprecated spellings below become ill-formed without a new rule.
 
@@ -118,9 +120,9 @@ void f(int x...);    // ill-formed: no longer matches the grammar
 void g(auto......);  // ill-formed: no longer matches the grammar
 ```
 
-In the first declaration, `int...` now declares a function parameter pack. A function parameter pack is a pack expansion ([[dcl.fct]/25](https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#25)) and a pack expansion has to name an unexpanded pack ([[temp.variadic]/8](https://timsong-cpp.github.io/cppwp/n5050/temp.variadic#8)). As `int` names no pack, the declaration is ill-formed for the same reason that `void f(int... x);` is ill-formed today.
+In the first declaration, `int...` now declares a function parameter pack. A function parameter pack is a pack expansion ([[dcl.fct]/25](https://wg21.link/N5054#page=253)) and its pattern has to name an unexpanded pack ([[temp.variadic]/8](https://wg21.link/N5054#page=459)). As `int` names no pack, the declaration is ill-formed for the same reason that `void f(int... x);` is ill-formed in C++26.
 
-There is also a spelling that stays well-formed but changes meaning. As written, [[dcl.fct]/26](https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#26) chooses the declarator meaning only if the parameter's type names an unexpanded template parameter pack or contains `auto`. Otherwise it chooses C varargs even if the type names a pack of another kind ([[temp.variadic]/5](https://timsong-cpp.github.io/cppwp/n5050/temp.variadic#5)). For example, suppose that `v` in the code below is a structured binding pack whose elements are an `int` followed by a `double`.
+Consider a structured binding pack `v` whose elements are an `int` followed by a `double`. A structured binding pack is a different kind of pack from a template parameter pack ([[temp.variadic]/5](https://wg21.link/N5054#page=458)). The type `decltype(v)` neither names an unexpanded template parameter pack nor contains `auto`.
 
 ```cpp
 template<class...> struct Types {};
@@ -133,7 +135,7 @@ template<class T> void inspect(T x) {
 }
 ```
 
-Under [[dcl.fct]/26](https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#26) as written, the inner `...` is C varargs and only the outer `...` expands `v`. With the proposed wording, the inner `...` is part of the declarator so it expands `v` as well. Writing `decltype(v)(decltype(v), ...)`{.nobreak} with the comma gives the first result with either wording.
+Under [[dcl.fct]/26](https://wg21.link/N5054#page=254) as written, the inner `...` is C varargs and the outer `...` expands both occurrences of `v`. With the proposed wording, the inner `...` expands `v` in the parameter type. The outer `...` still expands `v` in the return type ([[temp.variadic]/8](https://wg21.link/N5054#page=459)). Writing `decltype(v)(decltype(v), ...)`{.nobreak} with the comma gives the first result with either wording.
 
 :::
 
@@ -141,11 +143,11 @@ Under [[dcl.fct]/26](https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#26) as wr
 \clearpage
 ```
 
-Modify [[dcl.fct]/1](https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#1) and [[dcl.fct]/3](https://wg21.link/N5054#page=250) as follows and remove [[dcl.fct]/26](https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#26) with its footnote:
+Modify [[dcl.fct]/1](https://wg21.link/N5054#page=249) and [[dcl.fct]/3](https://wg21.link/N5054#page=250) as follows and remove [[dcl.fct]/26](https://wg21.link/N5054#page=254) with its footnote:
 
 :::: {#wording-comma-requirement .wording}
 
-[[1]{.pnum}](https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#1) [...]
+[[1]{.pnum}](https://wg21.link/N5054#page=249) [...]
 
 ```diff
   @*parameter-declaration-clause*@:
@@ -161,7 +163,7 @@ Modify [[dcl.fct]/1](https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#1) and [[
 [Where syntactically correct and where "`...`" is not part of an *abstract-declarator*, "`...`" is synonymous with "`, ...`". A *parameter-declaration-clause* of the form `$parameter-declaration-list$ ...`{.default} is deprecated ([depr.ellipsis.comma]).]{.rm}
 [...]
 
-[[26]{.pnum}](https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#26) [There is a syntactic ambiguity when an ellipsis occurs at the end of a *parameter-declaration-clause* without a preceding comma. In this case, the ellipsis is parsed as part of the *abstract-declarator* if the type of the parameter either names a template parameter pack that has not been expanded or contains `auto`; otherwise, it is parsed as part of the *parameter-declaration-clause*.]{.rm}
+[[26]{.pnum}](https://wg21.link/N5054#page=254) [There is a syntactic ambiguity when an ellipsis occurs at the end of a *parameter-declaration-clause* without a preceding comma. In this case, the ellipsis is parsed as part of the *abstract-declarator* if the type of the parameter either names a template parameter pack that has not been expanded or contains `auto`; otherwise, it is parsed as part of the *parameter-declaration-clause*.]{.rm}
 
 [[69)]{.pnum}](https://wg21.link/N5054#page=254) [One can explicitly disambiguate the parse either by introducing a comma (so the ellipsis will be parsed as part of the *parameter-declaration-clause*) or by introducing a name for the parameter (so the ellipsis will be parsed as part of the *declarator-id*).]{.rm}
 
@@ -169,13 +171,13 @@ Modify [[dcl.fct]/1](https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#1) and [[
 
 ## Annex D (normative) Compatibility features [[depr]](https://wg21.link/N5054#page=2466 "Annex D Compatibility features") {#wording-deprecation}
 
-Remove [[depr.ellipsis.comma]](https://timsong-cpp.github.io/cppwp/n5050/depr.ellipsis.comma):
+Remove [[depr.ellipsis.comma]](https://wg21.link/N5054#page=2467):
 
 :::: {#wording-removed-ellipsis-clause .wording}
 
 ::::: {.rm}
 
-[[D.5]{.pnum}](https://timsong-cpp.github.io/cppwp/n5050/depr.ellipsis.comma)
+[[D.5]{.pnum}](https://wg21.link/N5054#page=2467)
 [**Non-comma-separated ellipsis parameters [depr.ellipsis.comma]**]{.rm}
 
 [A *parameter-declaration-clause* of the form `$parameter-declaration-list$ ...`{.default} is deprecated ([dcl.fct]).]{.rm}
@@ -212,7 +214,7 @@ Add a new entry to [[diff.cpp26.dcl]](https://wg21.link/N5054#page=2424) before 
 
 [**Rationale:** Distinguish a vararg function from a function with a trailing function parameter pack.]{.add}
 
-[**Effect on original feature:** A valid C++ 2026 program that omits this comma is ill-formed, unless the ellipsis can be parsed as part of the *abstract-declarator* of the preceding *parameter-declaration* and the type of that parameter names a pack that has not been expanded. In that case the *parameter-declaration* declares a function parameter pack and the parameter-type-list no longer has an ellipsis. Inserting the comma preserves the function type.]{.add}
+[**Effect on original feature:** A valid C++ 2026 declaration that omits this comma is ill-formed if the ellipsis cannot be parsed as part of the *abstract-declarator* of the last *parameter-declaration*. If it can, that *parameter-declaration* now declares a function parameter pack. The resulting pack expansion can change the function type or make the declaration ill-formed ([temp.variadic]). Inserting the comma preserves the original function type.]{.add}
 
 :::::: {.example num=1}
 
@@ -235,5 +237,5 @@ void h(auto..., ...);                  // OK, declares a vararg function
 
 # Acknowledgments {#acknowledgments}
 
-Thanks to Eczbek and James Touton for their work on [@P1219R3], which this paper grew out of. Their insights and opinions were invaluable to its success.
+Thanks to Eczbek and James Touton for their work on [@P1219R3], which this paper grew out of.
 
