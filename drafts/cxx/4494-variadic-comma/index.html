@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="mpark/wg21" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="dcterms.date" content="2026-11-23" />
+  <meta name="dcterms.date" content="2026-12-13" />
   <title>Require the comma before C varargs</title>
   <style>
 
@@ -1617,6 +1617,8 @@ background: transparent;
 .wrapper code {
 font-family: var(--paper-code-font), monospace;
 font-size: calc(var(--paper-code-scale) * 1rem);
+hyphens: none;
+overflow-wrap: anywhere;
 }
 .wrapper .table-wrapper > table {
 border-collapse: collapse;
@@ -2077,7 +2079,7 @@ varargs</h1>
     <td>Document #:</td>
     <td>
       <span class="document-info">
-        <span>D4494R0</span>
+        <span>P4494R0</span>
       <a class="document-link" href="https://wg21.link/P4494">Latest</a>
       <a class="document-link" href="https://wg21.link/P4494/status">Status</a>
       </span>
@@ -2085,7 +2087,7 @@ varargs</h1>
   </tr>
   <tr>
     <td>Date:</td>
-    <td>2026-11-23</td>
+    <td>2026-12-13</td>
   </tr>
   <tr>
     <td>Project:</td>
@@ -2136,22 +2138,21 @@ Compatibility [diff]</a></li>
 <code class="sourceCode cpp"><span class="dt">void</span> <span class="va">f</span><span class="op">(</span><span class="dt">int</span><span class="ex">...</span><span class="op">);</span></code>
 is a deprecated spelling of
 <code class="sourceCode cpp"><span class="dt">void</span> <span class="va">f</span><span class="op">(</span><span class="dt">int</span><span class="op">,</span> <span class="ex">...</span><span class="op">);</span></code>
-(<a href="https://timsong-cpp.github.io/cppwp/n5050/depr.ellipsis.comma">[depr.ellipsis.comma]</a>).
+(<a href="https://wg21.link/N5050#page=2452">[depr.ellipsis.comma]</a>).
 We propose requiring the comma in C++29 whenever C varargs follow a
-parameter list. A
-<code class="sourceCode cpp"><span class="ex">...</span></code> that
-follows a parameter without a comma could then only be part of that
-parameter’s declarator so the declaration without the comma would be
-ill-formed.</p>
+parameter list. This would make
+<code class="sourceCode cpp"><span class="dt">void</span> <span class="va">f</span><span class="op">(</span><span class="dt">int</span><span class="ex">...</span><span class="op">);</span></code>
+ill-formed. Some declarations would remain well-formed with a different
+function type.</p>
 <h1 data-number="1" id="direction"><span class="header-section-number">1</span> EWG direction<a href="#direction" class="self-link"></a></h1>
-<p>In Búzios, EWG encouraged us to address the comma in a separate
-paper. Removing the deprecated spelling would let EWG consider using
+<p>In Búzios, EWG supported making the missing comma ill-formed in
+C++29. Removing the deprecated spelling would let EWG consider using
 <code class="sourceCode cpp"><span class="dt">int</span><span class="ex">...</span></code>
 for an unnamed pack of
 <code class="sourceCode cpp"><span class="dt">int</span></code>
-parameters, as proposed in <span class="citation" data-cites="P1219R3"><a href="https://wg21.link/p1219r3">[P1219R3]</a></span>.</p>
-<p>Requiring the comma would also make C++ and C23 agree on which
-spellings they accept for C varargs (<span class="citation" data-cites="N3096"><a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3096.pdf">[N3096]</a></span>,
+parameters, as proposed in <span class="citation" data-cites="P1219R3"><a href="https://wg21.link/p1219r3">[P1219R3]</a></span>. We propose
+requiring the comma independently of that decision.</p>
+<p>This would also bring C++ in line with C23 (<span class="citation" data-cites="N3096"><a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3096.pdf">[N3096]</a></span>,
 6.7.6). C has never allowed the comma to be omitted between a parameter
 list and the C varargs ellipsis (<span class="citation" data-cites="P3176R1"><a href="https://wg21.link/p3176r1">[P3176R1]</a></span>, section 2.1).</p>
 <div class="recorded-poll paper-callout" role="group" aria-label="Recorded EWG poll">
@@ -2193,7 +2194,7 @@ making a missing-comma before a C varargs ill-formed in C++29</p>
 </div>
 <div class="proposed-poll paper-callout" role="group" aria-label="Proposed EWG poll">
 <p><span class="callout-label">Proposed EWG poll</span></p>
-<p>Forward D4494R0 to CWG for inclusion in C++29.</p>
+<p>Forward P4494R0 to CWG for inclusion in C++29.</p>
 </div>
 <h1 data-number="2" id="migration"><span class="header-section-number">2</span> Migration<a href="#migration" class="self-link"></a></h1>
 <p>Some valid C++26 programs would become ill-formed because they use
@@ -2201,11 +2202,10 @@ the deprecated spelling. For example, suppose an otherwise valid program
 declares
 <code class="sourceCode cpp"><span class="dt">void</span> <span class="va">f</span><span class="op">(</span><span class="dt">int</span><span class="ex">...</span><span class="op">);</span></code>
 at namespace scope. Under the proposed wording, a conforming
-implementation would have to issue at least one diagnostic message (<a href="https://timsong-cpp.github.io/cppwp/n5050/intro.compliance.general#2">[intro.compliance.general]/2</a>).</p>
-<p>We can migrate such a declaration before switching to C++29 because
-the spelling with the comma is valid in every language mode (<span class="citation" data-cites="P1219R3"><a href="https://wg21.link/p1219r3">[P1219R3]</a></span>, section 6). As
-Table 1 shows, the comma goes between the parameter list and the C
-varargs ellipsis. Inserting it there preserves the C++ function type (<a href="https://wg21.link/N5054#page=250">[dcl.fct]/3</a>).</p>
+implementation would have to issue at least one diagnostic message (<a href="https://wg21.link/N5054#page=21">[intro.compliance.general]/2</a>).</p>
+<p>As Table 1 shows, the comma goes between the parameter list and the C
+varargs ellipsis. We can insert it before switching to C++29 because the
+two spellings give the same function type in C++26 (<a href="https://wg21.link/N5050#page=246">[dcl.fct]/2</a>).</p>
 <div id="migration-spellings">
 <div class="table-wrapper">
 <table>
@@ -2251,34 +2251,36 @@ has only the pack expansion and
 <code class="sourceCode cpp"><span class="dt">void</span> <span class="va">f</span><span class="op">(</span><span class="ex">...</span><span class="op">);</span></code>
 has only C varargs. Neither needs a separator so both remain valid as
 written.</p>
-<p>There is also a case where a declaration would stay well-formed but
-change meaning. It requires an unnamed last parameter whose type names a
-pack other than a template parameter pack, such as
-<code class="sourceCode cpp"><span class="kw">decltype</span><span class="op">(</span><span class="va">v</span><span class="op">)</span></code>
-for a structured binding pack
-<code class="sourceCode cpp"><span class="va">v</span></code>. The <a href="#wording-pack-expansion">drafting note</a> in the wording shows an
-example. Inserting the comma also preserves the C++26 meaning in that
-case.</p>
+<p>A declaration can also change meaning without a diagnostic. In the <a href="#wording-pack-expansion">example below</a>,
+<code class="sourceCode cpp"><span class="va">v</span></code> is a
+structured binding pack. C++26 treats the ellipsis in
+<code class="sourceCode cpp"><span class="kw">decltype</span><span class="op">(</span><span class="va">v</span><span class="op">)</span><span class="ex">...</span></code>
+as C varargs (<a href="https://wg21.link/N5050#page=250">[dcl.fct]/25</a>). Under this
+proposal it would expand
+<code class="sourceCode cpp"><span class="va">v</span></code>. Inserting
+the comma preserves the C++26 meaning.</p>
+<p>We could make this case ill-formed too. That would allow
+<code class="sourceCode cpp"><span class="kw">decltype</span><span class="op">(</span><span class="va">v</span><span class="op">)</span><span class="ex">...</span> <span class="va">args</span></code>
+to expand <code class="sourceCode cpp"><span class="va">v</span></code>
+but reject the same expansion if we omit
+<code class="sourceCode cpp"><span class="va">args</span></code>. We
+propose allowing both.</p>
 <h1 data-number="3" id="wording"><span class="header-section-number">3</span> Wording<a href="#wording" class="self-link"></a></h1>
 <p>Wording is relative to <span class="citation" data-cites="CPP-DRAFT"><a href="https://wg21.link/N5054">[N5054]</a></span>.</p>
 <h2 data-number="3.1" id="wording-functions"><span class="header-section-number">3.1</span> Functions <a href="https://wg21.link/N5054#page=249" title="9.3.4.6 Functions">[dcl.fct]</a><a href="#wording-functions" class="self-link"></a></h2>
 <div id="wording-pack-expansion" class="paper-callout paper-draftnote" role="note">
-<p><span class="callout-label">Drafting note:</span> Today a
-<code class="sourceCode cpp"><span class="ex">...</span></code> that
-follows a parameter without a comma is either C varargs or part of that
-parameter’s declarator. <a href="https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#26">[dcl.fct]/26</a>
-is the rule that chooses between them. For example, it makes the
-<code class="sourceCode cpp"><span class="ex">...</span></code> in
+<p><span class="callout-label">Drafting note:</span> When a trailing
+ellipsis without a preceding comma can be parsed either as C varargs or
+as part of an unnamed parameter’s declarator, <a href="https://wg21.link/N5054#page=254">[dcl.fct]/26</a> decides which.
+For example, it makes the ellipsis in
 <code class="sourceCode cpp"><span class="va">Ts</span><span class="ex">...</span></code>
 part of the declarator when
 <code class="sourceCode cpp"><span class="va">Ts</span></code> is a
 template parameter pack.</p>
-<p>We remove the <span class="grammar-term">parameter-declaration-list</span>
+<p>Removing the <span class="grammar-term">parameter-declaration-list</span>
 <code class="sourceCode cpp"><span class="ex">...</span></code>
-alternative because it is the one that gives the C varargs meaning. Only
-the declarator meaning is left after that so the rule has nothing to
-choose between anymore. Therefore, we also remove the rule and its
-footnote.</p>
+alternative leaves only the declarator parse. We therefore remove the
+disambiguation rule and its footnote.</p>
 <p>The deprecated spellings below become ill-formed without a new
 rule.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="va">f</span><span class="op">(</span><span class="dt">int</span><span class="ex">...</span><span class="op">);</span>      <span class="co">// ill-formed: declares a pack but int names no pack</span></span>
@@ -2287,25 +2289,22 @@ rule.</p>
 <p>In the first declaration,
 <code class="sourceCode cpp"><span class="dt">int</span><span class="ex">...</span></code>
 now declares a function parameter pack. A function parameter pack is a
-pack expansion (<a href="https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#25">[dcl.fct]/25</a>)
-and a pack expansion has to name an unexpanded pack (<a href="https://timsong-cpp.github.io/cppwp/n5050/temp.variadic#8">[temp.variadic]/8</a>).
-As <code class="sourceCode cpp"><span class="dt">int</span></code> names
-no pack, the declaration is ill-formed for the same reason that
+pack expansion (<a href="https://wg21.link/N5054#page=253">[dcl.fct]/25</a>) and its
+pattern has to name an unexpanded pack (<a href="https://wg21.link/N5054#page=459">[temp.variadic]/8</a>). As
+<code class="sourceCode cpp"><span class="dt">int</span></code> names no
+pack, the declaration is ill-formed for the same reason that
 <code class="sourceCode cpp"><span class="dt">void</span> <span class="va">f</span><span class="op">(</span><span class="dt">int</span><span class="ex">...</span> <span class="va">x</span><span class="op">);</span></code>
-is ill-formed today.</p>
-<p>There is also a spelling that stays well-formed but changes meaning.
-As written, <a href="https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#26">[dcl.fct]/26</a>
-chooses the declarator meaning only if the parameter’s type names an
-unexpanded template parameter pack or contains
-<code class="sourceCode cpp"><span class="kw">auto</span></code>.
-Otherwise it chooses C varargs even if the type names a pack of another
-kind (<a href="https://timsong-cpp.github.io/cppwp/n5050/temp.variadic#5">[temp.variadic]/5</a>).
-For example, suppose that
-<code class="sourceCode cpp"><span class="va">v</span></code> in the
-code below is a structured binding pack whose elements are an
+is ill-formed in C++26.</p>
+<p>Consider a structured binding pack
+<code class="sourceCode cpp"><span class="va">v</span></code> whose
+elements are an
 <code class="sourceCode cpp"><span class="dt">int</span></code> followed
-by a
-<code class="sourceCode cpp"><span class="dt">double</span></code>.</p>
+by a <code class="sourceCode cpp"><span class="dt">double</span></code>.
+A structured binding pack is a different kind of pack from a template
+parameter pack (<a href="https://wg21.link/N5054#page=458">[temp.variadic]/5</a>). The type
+<code class="sourceCode cpp"><span class="kw">decltype</span><span class="op">(</span><span class="va">v</span><span class="op">)</span></code>
+neither names an unexpanded template parameter pack nor contains
+<code class="sourceCode cpp"><span class="kw">auto</span></code>.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="ex">...</span><span class="op">&gt;</span> <span class="kw">struct</span> <span class="va">Types</span> <span class="op">{};</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> <span class="va">T</span><span class="op">&gt;</span> <span class="dt">void</span> <span class="va">inspect</span><span class="op">(</span><span class="va">T</span> <span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
@@ -2314,26 +2313,29 @@ by a
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="co">// [dcl.fct]/26 as written: Types&lt;int(int, ...), double(double, ...)&gt;</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="co">// proposed wording:        Types&lt;int(int, double), double(int, double)&gt;</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>Under <a href="https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#26">[dcl.fct]/26</a>
-as written, the inner
+<p>Under <a href="https://wg21.link/N5054#page=254">[dcl.fct]/26</a> as
+written, the inner
 <code class="sourceCode cpp"><span class="ex">...</span></code> is C
-varargs and only the outer
+varargs and the outer
 <code class="sourceCode cpp"><span class="ex">...</span></code> expands
+both occurrences of
 <code class="sourceCode cpp"><span class="va">v</span></code>. With the
 proposed wording, the inner
-<code class="sourceCode cpp"><span class="ex">...</span></code> is part
-of the declarator so it expands
-<code class="sourceCode cpp"><span class="va">v</span></code> as well.
-Writing
+<code class="sourceCode cpp"><span class="ex">...</span></code> expands
+<code class="sourceCode cpp"><span class="va">v</span></code> in the
+parameter type. The outer
+<code class="sourceCode cpp"><span class="ex">...</span></code> still
+expands <code class="sourceCode cpp"><span class="va">v</span></code> in
+the return type (<a href="https://wg21.link/N5054#page=459">[temp.variadic]/8</a>). Writing
 <code class="sourceCode cpp"><span class="kw">decltype</span><span class="op">(</span><span class="va">v</span><span class="op">)(</span><span class="kw">decltype</span><span class="op">(</span><span class="va">v</span><span class="op">),</span> <span class="ex">...</span><span class="op">)</span></code>
 with the comma gives the first result with either wording.</p>
 </div>
-<p>Modify <a href="https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#1">[dcl.fct]/1</a>
-and <a href="https://wg21.link/N5054#page=250">[dcl.fct]/3</a> as
-follows and remove <a href="https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#26">[dcl.fct]/26</a>
+<p>Modify <a href="https://wg21.link/N5054#page=249">[dcl.fct]/1</a> and
+<a href="https://wg21.link/N5054#page=250">[dcl.fct]/3</a> as follows
+and remove <a href="https://wg21.link/N5054#page=254">[dcl.fct]/26</a>
 with its footnote:</p>
 <div id="wording-comma-requirement" class="wording wording-numbered">
-<p><a href="https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#1"><span class="marginalizedparent"><span id="pnum-1" class="marginalized">1</span></span></a> […]</p>
+<p><a href="https://wg21.link/N5054#page=249"><span class="marginalizedparent"><span id="pnum-1" class="marginalized">1</span></span></a> […]</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>  <em>parameter-declaration-clause</em>:</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>      ...</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>      <em>parameter-declaration-list<sub>opt</sub></em></span>
@@ -2350,7 +2352,7 @@ synonymous with
 A <em>parameter-declaration-clause</em> of the form
 <code class="sourceCode default"><em>parameter-declaration-list</em> ...</code>
 is deprecated ([depr.ellipsis.comma]).</del></span> […]</p>
-<p><a href="https://timsong-cpp.github.io/cppwp/n5050/dcl.fct#26"><span class="marginalizedparent"><span id="pnum-3" class="marginalized">26</span></span></a> <span class="rm"><del>There is
+<p><a href="https://wg21.link/N5054#page=254"><span class="marginalizedparent"><span id="pnum-3" class="marginalized">26</span></span></a> <span class="rm"><del>There is
 a syntactic ambiguity when an ellipsis occurs at the end of a
 <em>parameter-declaration-clause</em> without a preceding comma. In this
 case, the ellipsis is parsed as part of the <em>abstract-declarator</em>
@@ -2368,10 +2370,10 @@ parameter (so the ellipsis will be parsed as part of the
 </div>
 <h2 data-number="3.2" id="wording-deprecation"><span class="header-section-number">3.2</span> Annex D (normative)
 Compatibility features <a href="https://wg21.link/N5054#page=2466" title="Annex D Compatibility features">[depr]</a><a href="#wording-deprecation" class="self-link"></a></h2>
-<p>Remove <a href="https://timsong-cpp.github.io/cppwp/n5050/depr.ellipsis.comma">[depr.ellipsis.comma]</a>:</p>
+<p>Remove <a href="https://wg21.link/N5054#page=2467">[depr.ellipsis.comma]</a>:</p>
 <div id="wording-removed-ellipsis-clause" class="wording wording-change wording-numbered">
 <div class="rm paper-removal wording-numbered">
-<p><a href="https://timsong-cpp.github.io/cppwp/n5050/depr.ellipsis.comma"><span class="marginalizedparent"><span id="pnum-5" class="marginalized">(D.5)</span></span></a> <span class="rm"><del><strong>Non-comma-separated ellipsis parameters
+<p><a href="https://wg21.link/N5054#page=2467"><span class="marginalizedparent"><span id="pnum-5" class="marginalized">(D.5)</span></span></a> <span class="rm"><del><strong>Non-comma-separated ellipsis parameters
 [depr.ellipsis.comma]</strong></del></span></p>
 <p><span class="rm"><del>A <em>parameter-declaration-clause</em> of the
 form
@@ -2401,13 +2403,13 @@ ellipsis.</ins></span></p>
 vararg function from a function with a trailing function parameter
 pack.</ins></span></p>
 <p><span class="add"><ins><strong>Effect on original feature:</strong> A
-valid C++ 2026 program that omits this comma is ill-formed, unless the
-ellipsis can be parsed as part of the <em>abstract-declarator</em> of
-the preceding <em>parameter-declaration</em> and the type of that
-parameter names a pack that has not been expanded. In that case the
-<em>parameter-declaration</em> declares a function parameter pack and
-the parameter-type-list no longer has an ellipsis. Inserting the comma
-preserves the function type.</ins></span></p>
+valid C++ 2026 declaration that omits this comma is ill-formed if the
+ellipsis cannot be parsed as part of the <em>abstract-declarator</em> of
+the last <em>parameter-declaration</em>. If it can, that
+<em>parameter-declaration</em> now declares a function parameter pack.
+The resulting pack expansion can change the function type or make the
+declaration ill-formed ([temp.variadic]). Inserting the comma preserves
+the original function type.</ins></span></p>
 <div id="example-2" class="example" data-num="1">
 <span>[ <em>Example 1:</em> </span>
 <div class="sourceCode" id="cb5"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="ex">...</span> <span class="va">Ts</span><span class="op">&gt;</span> <span class="dt">void</span> <span class="va">a</span><span class="op">(</span><span class="va">Ts</span><span class="ex">...</span><span class="op">);</span>   <span class="co">// OK, declares a function parameter pack</span></span>
@@ -2424,8 +2426,7 @@ preserves the function type.</ins></span></p>
 </div>
 <h1 data-number="4" id="acknowledgments"><span class="header-section-number">4</span> Acknowledgments<a href="#acknowledgments" class="self-link"></a></h1>
 <p>Thanks to Eczbek and James Touton for their work on <span class="citation" data-cites="P1219R3"><a href="https://wg21.link/p1219r3">[P1219R3]</a></span>, which this paper
-grew out of. Their insights and opinions were invaluable to its
-success.</p>
+grew out of.</p>
 <h1 data-number="5" id="bibliography"><span class="header-section-number">5</span> References<a href="#bibliography" class="self-link"></a></h1>
 <div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
 <div id="ref-N3096" class="csl-entry" role="listitem">
