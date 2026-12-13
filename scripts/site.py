@@ -116,9 +116,17 @@ def render_site(root, output, directories):
         slug_route = slug.replace("_", "-")
         share_route = Path("drafts") / language / slug_route
         canonical = (share_route if is_draft else namespace / routes[0]).as_posix()
+        document = metadata["document"]
         destinations = {namespace / route for route in [*routes, slug_route]}
+        aliases = {output_stem, output_stem.replace("-", "_"), *routes, slug_route}
+        if document_letter(document) == "P":
+            draft = f"D{document[1:].upper()}"
+            destinations.add(namespace / draft)
+            aliases.update({draft, draft.lower()})
+
         if is_draft or (language, slug) not in draft_slugs:
             destinations.add(share_route)
+
         for route in destinations:
             destination = output / route
             if is_draft and (destination / "index.html").exists():
@@ -128,11 +136,9 @@ def render_site(root, output, directories):
             if pdf.exists():
                 shutil.copyfile(pdf, destination / "paper.pdf")
 
-        aliases = {output_stem, output_stem.replace("-", "_"), *routes, slug_route}
         legacy_folders = [Path(), Path("drafts/cpp"), Path("cpp")] if language == "cxx" else [namespace]
         write_redirects(output, legacy_folders, aliases, canonical)
 
-        document = metadata["document"]
         series = document.upper().partition("R")[0][1:] if document_letter(document) else ""
         older = published_revisions(root / "papers" / language / "published", series)
         older = [item for item in older if item["document"].upper() != document.upper()]

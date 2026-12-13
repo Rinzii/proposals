@@ -1,6 +1,6 @@
 ---
 title: "Require the comma before C varargs"
-document: D4494R0
+document: P4494R0
 status: progress
 date: 2026-12-13
 audience:
@@ -69,7 +69,7 @@ P1219R3: Homogeneous variadic function parameters. EWG Is ok with making a missi
 :::
 
 ::: {.proposed-poll label="Proposed EWG poll"}
-Forward D4494R0 to CWG for inclusion in C++29.
+Forward P4494R0 to CWG for inclusion in C++29.
 :::
 
 # Migration {#migration}
